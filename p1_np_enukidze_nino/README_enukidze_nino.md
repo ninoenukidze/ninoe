@@ -82,4 +82,4 @@ The report and presentation figures are referenced from `../results/figures/`.
 - `main.py` writes `results/report_values.tex`, so the report and slides use the computed numbers directly.
 
 ## 8. Academic transparency
-The AI Usage and Transparency sections in the report and slides are templates. Edit them to accurately describe the tools and assistance you actually used, what you personally checked, and any limitations you identified. Do not submit unverified claims.
+The AI Usage and Transparency sections of the report and slides describe which parts were done with Claude (Anthropic, via Claude Code) and what I checked myself.

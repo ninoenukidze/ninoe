@@ -117,7 +117,7 @@ Precision & L2 RMSE & Max diff. \\
 On real Kutaisi measurements, the natural cubic spline reconstructs randomly missing hours very accurately, and the daily pollution regimes stay the same after reconstruction. The strongest limitation is gap length: a long uninterrupted gap removes local information, and a gap during a pollution episode cannot be recovered well. The spline is also sensitive to noise, because it passes exactly through every data point. Float32 and float64 behave almost identically, so data limitations dominate arithmetic precision. Finally, the NEA values are provisional and most likely 24-hour running means; with raw one-hour readings the reconstruction errors would be larger, and the results should not be read as the accuracy for unsmoothed hourly data.
 
 \section{AI Usage and Transparency}
-\textbf{AI tools used.} Claude (Anthropic), used through Claude Code. The first, synthetic-data version of this project was prepared with [name of the tool used for the first version].
+\textbf{AI tools used.} Claude (Anthropic), used through Claude Code. I prepared the first, synthetic-data version of this project myself.
 
 \textbf{My part in the data collection.} I chose the data sources and the target: the NEA air-quality portal (air.gov.ge), its hourly data service (\texttt{api/get\_data\_1hour/}) and the open-source client \texttt{abgeo/georgia-mcp} \cite{georgiamcp} as documentation of that service, together with the station (ORN04), pollutant (PM$_{2.5}$), period and the validation checks to perform.
 
