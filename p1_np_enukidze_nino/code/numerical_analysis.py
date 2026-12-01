@@ -21,15 +21,14 @@ def central_difference(y, dt_hours=1.0):
     return d
 
 def random_mask(n, fraction, rng):
-    """Hide a random set of interior points. The first and last hour are always
-    kept, so the spline only interpolates and never extrapolates."""
+    # The first and last hour are always kept, so there is no extrapolation.
     mask = np.ones(n, dtype=bool)
     chosen = rng.choice(np.arange(1, n-1), size=int(round(n*fraction)), replace=False)
     mask[chosen] = False
     return mask
 
-N_REPEATS = 10    # random masks per missing fraction
-GAP_STARTS = 10   # different positions per gap length
+N_REPEATS = 10
+GAP_STARTS = 10
 
 def run_experiments(df, results_dir):
     from pathlib import Path
@@ -51,7 +50,7 @@ def run_experiments(df, results_dir):
                   "reconstructed": pred, "is_hidden": ~mask}).to_csv(
                       results_dir/"tables/reconstruction_series.csv", index=False)
 
-    # Missing fraction experiment (average of N_REPEATS random masks).
+    # Missing fraction experiment.
     rows = []
     for frac in [0.05, 0.10, 0.20, 0.30, 0.40]:
         frac_rng = np.random.default_rng(SEED+int(frac*1000))
@@ -77,9 +76,7 @@ def run_experiments(df, results_dir):
     noise_df = pd.DataFrame(rows)
     noise_df.to_csv(results_dir/"tables/noise_sensitivity.csv", index=False)
 
-    # Parameter experiment: contiguous gap length. Each gap length is placed at
-    # GAP_STARTS evenly spaced positions, because the error depends a lot on
-    # where the gap falls (e.g. inside a pollution episode or a quiet period).
+    # Parameter experiment: contiguous gap length at several positions.
     rows = []
     starts = np.linspace(100, len(truth)-150, GAP_STARTS).astype(int)
     for gap in [3, 6, 12, 24, 36, 48]:

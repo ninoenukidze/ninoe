@@ -1,4 +1,4 @@
-"""Create report-ready figures from generated experiment results."""
+"""Create report-ready figures from the experiment results."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -22,7 +22,6 @@ def make_figures(df, results, out_dir):
     ax.legend(); fig.tight_layout(); fig.savefig(out/"01_original_missing_data.png", dpi=160); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(10,3.6))
-    # Zoom on one week so the individual hidden points are visible.
     week = (x >= "2026-11-12") & (x < "2026-11-19")
     ax.plot(x[week], truth[week], lw=2.5, color="0.75", label="Measured (reference)")
     ax.plot(x[week], pred[week], lw=1, ls="--", color="tab:blue", label="Spline reconstruction")

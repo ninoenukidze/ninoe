@@ -2,22 +2,20 @@
 ## Reconstructing Missing Air-Quality Readings in Kutaisi
 
 **Student:** Nino Enukidze  
-**Dataset status:** Real hourly PM2.5 measurements from the Georgian National Environmental Agency (NEA), station ORN04 (Kutaisi), 3 October – 1 December 2026. Provisional data.
+**Dataset status:** Real hourly PM2.5 measurements, NEA station ORN04 (Kutaisi), 3 October – 1 December 2026. Provisional data.
 
 ## 1. Data
-The data come from the official air-quality portal https://air.gov.ge/ (data service `https://air.gov.ge/api/get_data_1hour/`).
-- Station: ORN04, Kutaisi (Ninoshvili St. / D. Aghmashenebeli Ave.), urban background station
-- Pollutant: PM2.5, unit µg/m³, hourly, local Georgian time (UTC+4)
-- Period: 2026-10-03 00:00 to 2026-12-01 23:00, 1,440 hourly values
-- `code/download_nea_data.py` downloads the data and saves the original responses unchanged in `data/raw/`
-- `code/validate_data.py` checks the data and writes `data/kutaisi_pm25_orn04_nea.csv` and `data/validation/VALIDATION_REPORT.md`
+Source: Georgian National Environmental Agency (NEA), https://air.gov.ge/, data service `https://air.gov.ge/api/get_data_1hour/`.
+- Station ORN04, Kutaisi (Ninoshvili St. / D. Aghmashenebeli Ave.), urban background station
+- PM2.5 in µg/m³, hourly, local time (UTC+4), 1,440 values
+- `code/download_nea_data.py` saves the original responses in `data/raw/`
+- `code/validate_data.py` writes `data/kutaisi_pm25_orn04_nea.csv` and `data/validation/VALIDATION_REPORT.md`
 
-Validation result: all 1,440 hours present, no duplicates, no missing or invalid values, so no values were removed, filled in or changed.
+All 1,440 hours are present and valid; no value was removed, changed or filled in.
 
-Things to keep in mind:
-- The values are **provisional**: NEA publishes them automatically and the data service has no quality flag, so they may still be corrected.
-- The series is very smooth. The portal says PM10 values are averages over the last 24 hours, and PM2.5 behaves the same way, so the values are most likely **24-hour running means**. This makes interpolation easier than for raw one-hour readings.
-- The original synthetic version of this project is kept unchanged in `../original_backup/` (repository only). It is not used anywhere.
+Data limitations:
+- The values are provisional and have no quality flag.
+- The series is very smooth. The portal states that PM10 values are 24-hour means, and PM2.5 behaves the same way, so the values are most likely 24-hour running means. This makes interpolation easier than for raw one-hour readings.
 
 ## 2. Methods
 - Natural cubic spline interpolation, implemented with a Thomas tridiagonal solver.
@@ -54,9 +52,9 @@ python code/main.py                # all experiments, tables, figures
 - `results/tables/numerical_derivative.csv`
 - eight PNG figures in `results/figures/`
 - `results/experiment_log.txt`
-- `results/report_values.tex` (all numbers and tables used by the report and slides)
+- `results/report_values.tex`
 
-All report and slide numbers are read from `results/report_values.tex`, which `code/main.py` writes, so they always match the last run. Random seeds are fixed.
+All report and slide numbers are read from `results/report_values.tex`. Random seeds are fixed.
 
 ## 5. Runtime
 The included run completed in approximately 1.3 seconds in the creation environment. Runtime depends on hardware and installed library versions; the code is designed to remain well below 10 minutes on a normal laptop.
@@ -75,11 +73,10 @@ pdflatex p1_np_enukidze_nino_presentation.tex
 The report and presentation figures are referenced from `../results/figures/`.
 
 ## 7. Changes from the synthetic version
-- `data_generator.py` and the synthetic CSV were removed; `main.py` now loads the real NEA data.
-- Added `download_nea_data.py` and `validate_data.py`.
-- Hidden test points never include the first or last hour, so the spline never extrapolates.
-- Missing-fraction results are averaged over 10 random masks, and each gap length is tested at 10 positions, because single runs depended strongly on where the gaps fell.
-- `main.py` writes `results/report_values.tex`, so the report and slides use the computed numbers directly.
+- The synthetic generator was replaced by the NEA data (`download_nea_data.py`, `validate_data.py`).
+- The first and last hour are never hidden, so there is no extrapolation.
+- Missing-fraction results are averaged over 10 masks, and each gap length is tested at 10 positions.
+- `main.py` writes the report numbers to `results/report_values.tex`.
 
 ## 8. Academic transparency
-The AI Usage and Transparency sections of the report and slides describe the AI tools used (ChatGPT for the first, synthetic version; Claude via Claude Code for the update to real data), which parts they helped with, and what I checked myself.
+The AI Usage and Transparency sections of the report and slides list the AI tools used (ChatGPT for the first version, Claude for the update to real data), the tasks they helped with, and my own checks.

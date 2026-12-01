@@ -12,18 +12,16 @@ Spline Interpolation and Clustering of Pollution Regimes}
 \maketitle
 \vspace{-0.7cm}
 \section{Problem and motivation}
-Air-quality stations can contain gaps caused by maintenance, communication failures, or sensor interruption. This project tests whether missing hourly PM$_{2.5}$ readings can be reconstructed numerically and whether the reconstructed series retains broad daily pollution regimes. Georgia's National Environmental Agency (NEA) runs continuous automatic monitoring in Kutaisi, including particulate matter, and publishes the readings on the national air-quality portal \cite{nea,portal}. This project uses real hourly measurements from that portal.
+Air-quality stations can contain gaps caused by maintenance, communication failures, or sensor interruption. This project tests whether missing hourly PM$_{2.5}$ readings can be reconstructed numerically and whether the reconstructed series retains broad daily pollution regimes. Georgia's National Environmental Agency (NEA) reports continuous automatic monitoring in Kutaisi and other cities, including particulate matter, and publishes the readings on the national portal \cite{nea,portal}. The experiments use real hourly measurements from this portal.
 
 \section{Model and data}
-\textbf{Source.} Hourly PM$_{2.5}$ values for station ORN04 (Kutaisi, Ninoshvili St.\ and Aghmashenebeli Ave., an urban background station) were downloaded from the portal's data service \texttt{air.gov.ge/api/get\_data\_1hour/} on 1 December 2026 (script \texttt{code/download\_nea\_data.py}). The service is not officially documented; its parameters follow the open-source client \texttt{abgeo/georgia-mcp} \cite{georgiamcp}. The period is 3 October -- 1 December 2026: 60 days, \NObs{} hourly values in \si{\micro\gram\per\cubic\metre}. The original download is kept unchanged in \texttt{data/raw/}.
+Hourly PM$_{2.5}$ values for station ORN04 (Kutaisi, Ninoshvili St.\ and Aghmashenebeli Ave., urban background station) were downloaded from the NEA data service \texttt{air.gov.ge/api/get\_data\_1hour/} on 1 December 2026. The service is not officially documented; its parameters follow the open-source client \texttt{abgeo/georgia-mcp} \cite{georgiamcp}. The period is 3 October -- 1 December 2026: 60 days, \NObs{} hourly values in \si{\micro\gram\per\cubic\metre}, local time (UTC+4). The original response is stored unchanged in \texttt{data/raw/}.
 
-\textbf{Validation.} The script \texttt{code/validate\_data.py} checks station code, pollutant, unit, time coverage, duplicates, missing hours and invalid (negative or impossible) values. All \NObs{} expected hours were present, with no duplicates and no invalid values, so nothing had to be removed or filled in. Timestamps are local Georgian time (UTC+4). The full check list is in \texttt{data/validation/VALIDATION\_REPORT.md}.
+\textbf{Validation.} Station code, pollutant, unit, time coverage, duplicates, missing hours and invalid values were checked (\texttt{data/validation/VALIDATION\_REPORT.md}). All \NObs{} hours are present and valid, so no value was removed, changed or filled in. Over the period, PM$_{2.5}$ ranged from \PMMin{} to \PMMax{} \si{\micro\gram\per\cubic\metre} (mean \PMMean{}), with the highest value on \PMMaxTime{}.
 
-\textbf{Two things to keep in mind.} (1) The values are \emph{provisional}: they are published automatically within minutes and have no quality flag, so NEA may still correct them. (2) The series is very smooth (correlation between consecutive hours \LagOne{}). The portal explains that PM10 values are averages over the last 24 hours, and PM$_{2.5}$ behaves the same way, so each hourly value is most likely a 24-hour running mean rather than a one-hour reading. This makes interpolation easier than it would be for raw hourly data, and the errors below should be read with this in mind.
+\textbf{Data limitations.} The values are provisional: they are published automatically and carry no quality flag. The series is also very smooth (lag-1 autocorrelation \LagOne{}). The portal states that PM10 values are 24-hour means, and PM$_{2.5}$ behaves the same way, so the values are most likely 24-hour running means rather than one-hour readings. This makes interpolation easier than for raw hourly data.
 
-Over the period, PM$_{2.5}$ ranged from \PMMin{} to \PMMax{} \si{\micro\gram\per\cubic\metre} (mean \PMMean{}). The highest value was on \PMMaxTime{}, and \DaysAboveWHO{} day(s) had a daily mean above the WHO 24-hour guideline of 15 \si{\micro\gram\per\cubic\metre}.
-
-\textbf{Evaluation.} Since the series is complete, I can test reconstruction honestly: for each experiment, some valid measured values are hidden, the spline is built from the rest, and the hidden real values serve as the known reference. The first and last hour are never hidden, so the spline is never used for extrapolation.
+\textbf{Evaluation.} In each experiment, valid measured values are hidden; their measured values form the known reference. The first and last hour are always kept, so no extrapolation is evaluated.
 
 \section{Numerical programming concepts}
 \textbf{Function approximation.} A spline approximates discrete samples by a piecewise-polynomial function. A natural cubic spline is twice continuously differentiable at internal knots and has zero second derivative at the two end knots.
@@ -47,7 +45,7 @@ The first algorithm is natural cubic spline interpolation. Observed time indices
 The second algorithm is K-means clustering. For each day, three features are calculated: mean, maximum, and standard deviation of PM$_{2.5}$. Features are standardized, then partitioned into $k=3$ clusters using fixed initialization settings. Cluster names low, moderate, and elevated are assigned by sorting cluster centroids by daily mean. This is an exploratory partition, not an official health classification.
 
 \section{Results and sensitivity}
-For the main test, 20\% of the hours (\MainHidden{} values) were hidden at random. The spline reconstructed them with RMSE = \textbf{\MainRMSE{}} and maximum absolute error = \textbf{\MainLinf{}} \si{\micro\gram\per\cubic\metre}. Compared with the mean level of \PMMean{} \si{\micro\gram\per\cubic\metre}, this is a small error, mainly because the published series is so smooth.
+For the main 20\% holdout (\MainHidden{} values), the spline reconstruction gives RMSE = \textbf{\MainRMSE{}} and maximum absolute error = \textbf{\MainLinf{}} \si{\micro\gram\per\cubic\metre}. The error is small compared with the mean level of \PMMean{} \si{\micro\gram\per\cubic\metre}, mainly because the series is smooth.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=.48\linewidth]{../results/figures/01_original_missing_data.png}
@@ -61,7 +59,7 @@ For the main test, 20\% of the hours (\MainHidden{} values) were hidden at rando
 \caption{Daily K-means regimes (left) and finite-difference rate of change (right).}
 \end{figure}
 
-\textbf{Missing fraction.} Each fraction was tested with 10 different random masks and the errors were averaged (Table~\ref{tab:miss}). The RMSE stays low even with 40\% of the hours missing (\MissFortyRMSE{} \si{\micro\gram\per\cubic\metre}), but the maximum error grows more clearly, to \MissFortyLinf{}. With more points missing, it becomes more likely that two or three neighbouring hours are removed together, and the worst case gets worse.
+\textbf{Missing fraction.} Errors are averaged over 10 random masks per fraction (Table~\ref{tab:miss}). The RMSE stays low even at 40\% missing (\MissFortyRMSE{} \si{\micro\gram\per\cubic\metre}), while the maximum error grows to \MissFortyLinf{}: with more points missing, neighbouring hours are more often removed together.
 \begin{table}[ht]\centering\caption{Random missing-data sensitivity (mean of 10 masks, \si{\micro\gram\per\cubic\metre}).}\label{tab:miss}
 \begin{tabular}{rrr}
 \toprule
@@ -72,7 +70,7 @@ Missing & L2 RMSE & $L_\infty$ max \\
 \end{tabular}
 \end{table}
 
-\textbf{Noise.} Gaussian noise was added to the kept values only (the hidden reference values stay exact), to see how the spline reacts to measurement errors. The error grows almost in proportion to the noise: from \NoiseZeroRMSE{} without noise to \NoiseOneRMSE{} at $\sigma=1$ and \NoiseTwoRMSE{} at $\sigma=2$ \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:noise}). The RMSE is even slightly larger than $\sigma$, because an interpolating spline passes exactly through every noisy point and its curvature carries the noise into the gaps. For noisy data a smoothing method would be better.
+\textbf{Noise.} Gaussian noise is added to the retained values only. The RMSE grows almost in proportion to the noise, from \NoiseZeroRMSE{} to \NoiseOneRMSE{} at $\sigma=1$ and \NoiseTwoRMSE{} at $\sigma=2$ \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:noise}), and is slightly larger than $\sigma$: the interpolating spline passes through every noisy point and carries the noise into the gaps. A smoothing method would suit noisy data better.
 \begin{table}[ht]\centering\caption{Noise sensitivity at a 20\% holdout (\si{\micro\gram\per\cubic\metre}).}\label{tab:noise}
 \begin{tabular}{rrr}
 \toprule
@@ -83,7 +81,7 @@ Noise SD & L2 RMSE & $L_\infty$ max \\
 \end{tabular}
 \end{table}
 
-\textbf{Gap length.} Long contiguous gaps are harder to reconstruct because the spline has fewer nearby constraints. Each gap length was placed at 10 different positions in the series. The RMSE rises from \GapThreeRMSE{} for 3-hour gaps to \GapTwelveRMSE{} for 12 hours and \GapFortyEightRMSE{} for 48 hours, where the largest error reaches \GapFortyEightLinf{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:gap}). The 24- and 36-hour results are close, which shows that the position of the gap (inside a pollution episode or in a quiet period) matters as much as its length.
+\textbf{Gap length.} Long contiguous gaps are harder to reconstruct because the spline has fewer nearby constraints. Each gap length is tested at 10 positions. The RMSE rises from \GapThreeRMSE{} (3~h) to \GapTwelveRMSE{} (12~h) and \GapFortyEightRMSE{} (48~h), with a maximum error of \GapFortyEightLinf{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:gap}). The similar 24- and 36-hour results show that the position of a gap matters as well as its length.
 \begin{table}[ht]\centering\caption{Contiguous missing-gap sensitivity (10 positions per length, \si{\micro\gram\per\cubic\metre}).}\label{tab:gap}
 \begin{tabular}{rrr}
 \toprule
@@ -94,7 +92,7 @@ Gap (h) & L2 RMSE & $L_\infty$ max \\
 \end{tabular}
 \end{table}
 
-\textbf{Precision.} Float32 and float64 produced the same RMSE to six decimal places; the maximum difference between the two reconstructions was \PrecMaxDiff{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:precision}). Rounding error is therefore negligible compared with the interpolation error for this dataset.
+\textbf{Precision.} Float32 and float64 give the same RMSE to six decimal places; the maximum difference between the reconstructions is \PrecMaxDiff{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:precision}). Rounding error is negligible relative to interpolation error for this dataset.
 \begin{table}[ht]\centering\caption{Precision comparison.}\label{tab:precision}
 \begin{tabular}{rrr}
 \toprule
@@ -105,27 +103,27 @@ Precision & L2 RMSE & Max diff. \\
 \end{tabular}
 \end{table}
 
-\textbf{Rate of change.} The central difference of the reconstructed series shows the fastest increase, \DerivMaxRise{} \si{\micro\gram\per\cubic\metre} per hour, on \DerivMaxRiseTime{}, and the fastest decrease, \DerivMaxFall{} per hour, on \DerivMaxFallTime{}, when the late-November pollution episode cleared.
+\textbf{Rate of change.} The central difference of the reconstructed series gives a fastest rise of \DerivMaxRise{} \si{\micro\gram\per\cubic\metre} per hour (\DerivMaxRiseTime{}) and a fastest fall of \DerivMaxFall{} per hour (\DerivMaxFallTime{}), as the late-November episode cleared.
 
-\textbf{Clustering.} K-means split the 60 days into \LowDays{} low days (centroid daily mean \LowMean{}), \ModDays{} moderate days (\ModMean{}) and \HighDays{} elevated days (\HighMean{} \si{\micro\gram\per\cubic\metre}); the silhouette score is \Silhouette{}. Clustering the reconstructed series gave the same labels as the complete measured series (adjusted Rand index \ARI{}), so the 20\% reconstruction did not change any day's regime. Silhouette scores are descriptive separation measures, not evidence of true environmental categories.
+\textbf{Clustering.} K-means gives \LowDays{} low days (centroid daily mean \LowMean{}), \ModDays{} moderate days (\ModMean{}) and \HighDays{} elevated days (\HighMean{} \si{\micro\gram\per\cubic\metre}), with silhouette \Silhouette{}. The reconstructed series gives the same labels as the complete series (adjusted Rand index \ARI{}). Silhouette scores are descriptive separation measures, not evidence of true environmental categories.
 
 \includegraphics[width=.31\linewidth]{../results/figures/04_missing_rate_sensitivity.png}
 \includegraphics[width=.31\linewidth]{../results/figures/05_noise_sensitivity.png}
 \includegraphics[width=.31\linewidth]{../results/figures/06_gap_length_sensitivity.png}
 
 \section{Conclusion}
-On real Kutaisi measurements, the natural cubic spline reconstructs randomly missing hours very accurately, and the daily pollution regimes stay the same after reconstruction. The strongest limitation is gap length: a long uninterrupted gap removes local information, and a gap during a pollution episode cannot be recovered well. The spline is also sensitive to noise, because it passes exactly through every data point. Float32 and float64 behave almost identically, so data limitations dominate arithmetic precision. Finally, the NEA values are provisional and most likely 24-hour running means; with raw one-hour readings the reconstruction errors would be larger, and the results should not be read as the accuracy for unsmoothed hourly data.
+On real Kutaisi measurements, the natural cubic spline reconstructs randomly missing hours accurately, and the daily regimes are preserved. The strongest limitation is gap length: a long uninterrupted gap removes local information, especially during a pollution episode. Added noise also degrades reconstruction. Float32 and float64 behave almost identically, so data limitations dominate arithmetic precision. The NEA values are provisional and most likely 24-hour running means, so errors for raw one-hour readings would be larger.
 
 \section{AI Usage and Transparency}
 \textbf{AI tools used.} ChatGPT (OpenAI) and Claude (Anthropic, used through Claude Code). I prepared the first, synthetic-data version of this project with the help of ChatGPT; Claude was used for the update to real NEA data described below.
 
 \textbf{My part in the data collection.} I chose the data sources and the target: the NEA air-quality portal (air.gov.ge), its hourly data service (\texttt{api/get\_data\_1hour/}) and the open-source client \texttt{abgeo/georgia-mcp} \cite{georgiamcp} as documentation of that service, together with the station (ORN04), pollutant (PM$_{2.5}$), period and the validation checks to perform.
 
-\textbf{AI-assisted tasks.} Using these sources, Claude downloaded the hourly PM$_{2.5}$ data for station ORN04 and wrote the download and validation scripts (\texttt{download\_nea\_data.py}, \texttt{validate\_data.py}). It also found that the values are most likely 24-hour running means and that the data are provisional. In the existing code it replaced the synthetic data with the real data, made sure the first and last hour are never hidden, averaged the missing-fraction and gap tests over 10 masks and positions, and made \texttt{main.py} write all report numbers to \texttt{results/report\_values.tex}. Claude also rewrote the data and results parts of this report, the slides, the README and the oral-defence notes for the real data.
+\textbf{AI-assisted tasks.} Using these sources, Claude downloaded and validated the data and wrote \texttt{download\_nea\_data.py} and \texttt{validate\_data.py}; it identified that the values are provisional and most likely 24-hour running means. In the existing code it replaced the synthetic data with the NEA data, kept the first and last hour out of the holdouts, averaged the missing-fraction and gap tests over 10 masks and positions, and made \texttt{main.py} write all report numbers to \texttt{results/report\_values.tex}. Claude also rewrote the data and results text of this report, the slides, the README and the oral-defence notes, and edited the wording to match my writing style.
 
-\textbf{What was checked.} The validation script checks station code, unit, time coverage, duplicates, missing hours and invalid values on the original download. The pipeline was run twice and gave identical results. All numbers in the report and slides are read directly from the program output, not typed by hand. My own checks: I reran \texttt{python code/main.py} myself and checked the natural cubic spline equations against my course notes.
+\textbf{Verification.} The validation script checks the original download; the pipeline gives identical results on repeated runs; all numbers in the report and slides are read from the program output. I reran \texttt{python code/main.py} and checked the natural cubic spline equations against my course notes.
 
-\textbf{Limitations and risks.} The data are provisional NEA values and most likely 24-hour running means, so the reconstruction errors are smaller than they would be for raw hourly readings. AI-written code and text can contain errors. K-means labels are exploratory, and interpolation fails across long gaps. I take responsibility for understanding and verifying every submitted component.
+\textbf{Limitations and risks.} The data are provisional and most likely 24-hour running means, so errors for raw hourly readings would be larger. AI-generated code and text may contain errors; K-means labels are exploratory; interpolation fails across long gaps. I take responsibility for understanding and verifying every submitted component.
 
 \vspace{4pt}
 \textbf{Declaration.} I declare that I have read and understand all the material I have submitted, including any supplementary documents.

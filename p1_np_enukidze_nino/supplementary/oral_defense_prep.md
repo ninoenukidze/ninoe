@@ -28,10 +28,10 @@ Floating-point precision can affect the solution of the spline system. In this e
 K-means assigns daily feature vectors to the nearest of three centroids by minimizing within-cluster squared Euclidean distance. It is sensitive to scaling and initialization, and it assumes roughly compact clusters. Its three groups are exploratory, not official pollution-health categories.
 
 ## 10. Can you conclude that Kutaisi had these pollution levels?
-Partly. The values are real NEA measurements from station ORN04, so they describe that station in October and November 2026. But they are provisional (NEA may still correct them), they come from one station only, and they are most likely 24-hour running means, so short peaks are smoothed out. For official conclusions I would use NEA's validated data.
+Only for station ORN04 in October and November 2026. The values are real NEA measurements, but they are provisional, come from one station, and are most likely 24-hour running means, so short peaks are smoothed out. Official conclusions would need NEA's validated data.
 
-## 11. Why are your errors so small?
-Because the published PM2.5 values are very smooth: each hourly value is most likely the average of the last 24 hours, so neighbouring hours are almost the same. A spline interpolates such a curve very well. With raw one-hour readings the errors would be larger.
+## 11. Why are the errors so small?
+The published PM2.5 values are very smooth: each hourly value is most likely the mean of the last 24 hours, so neighbouring hours are almost equal. A spline interpolates such a curve very well. Raw one-hour readings would give larger errors.
 
-## 12. Where does the data come from and how did you check it?
-From the NEA portal air.gov.ge, station ORN04, downloaded on 1 December 2026. I saved the original response unchanged, then checked station code, unit, time coverage, duplicates, missing hours and negative values. All 1,440 hours were present and valid.
+## 12. Where do the data come from and how were they checked?
+From the NEA portal air.gov.ge, station ORN04, downloaded on 1 December 2026. The original response is stored unchanged. Station code, unit, time coverage, duplicates, missing hours and invalid values were checked; all 1,440 hours are present and valid.

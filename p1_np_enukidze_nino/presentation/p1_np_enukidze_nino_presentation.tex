@@ -16,15 +16,15 @@
 \item Goal: reconstruct missing hourly PM$_{2.5}$ values and test whether daily pollution regimes are preserved.
 \item Georgia's National Environmental Agency (NEA) operates continuous automatic monitoring in Kutaisi.
 \end{itemize}
-\textbf{Data:} real hourly PM$_{2.5}$ from NEA station ORN04, Kutaisi, downloaded from air.gov.ge.
+\textbf{Data:} real hourly PM$_{2.5}$ from NEA station ORN04, Kutaisi (air.gov.ge).
 \end{frame}
 \begin{frame}{Data}
 \begin{itemize}
 \item Station ORN04 (Ninoshvili St.\ / Aghmashenebeli Ave.), 3 Oct -- 1 Dec 2026
-\item \NObs{} hourly values in $\mu$g/m$^3$; checked: no gaps, duplicates or invalid values
+\item \NObs{} hourly values in $\mu$g/m$^3$; no gaps, duplicates or invalid values
 \item Mean \PMMean{}, range \PMMin{}--\PMMax{} $\mu$g/m$^3$; peak on \PMMaxTime{}
-\item Provisional data (no quality flag, may still be corrected by NEA)
-\item Very smooth series: values are most likely 24-hour running means
+\item Provisional data without a quality flag
+\item Very smooth series: most likely 24-hour running means
 \end{itemize}
 \centering
 \includegraphics[width=.75\linewidth,height=.4\textheight,keepaspectratio]{../results/figures/01_original_missing_data.png}
@@ -33,7 +33,7 @@
 \begin{itemize}
 \item Natural cubic spline: piecewise cubic approximation, continuous first and second derivatives, natural endpoint conditions.
 \item Thomas algorithm for the tridiagonal system, in float32 or float64.
-\item Testing: hide real measured values, reconstruct them, compare (first and last hour always kept).
+\item Evaluation: hidden measured values are the known reference; endpoints are always kept.
 \item K-means: daily mean, maximum, and standard deviation; standardized features; $k=3$.
 \item Clusters are labelled by centroid mean, not official pollution categories.
 \end{itemize}
@@ -46,7 +46,7 @@ Main holdout: 20\% hidden (\MainHidden{} values); RMSE = \MainRMSE{}, max error 
 \begin{frame}{Error and sensitivity}
 \begin{itemize}
 \item Missing fraction 5\% $\to$ 40\%: RMSE \MissFiveRMSE{} $\to$ \MissFortyRMSE{} (10 masks each).
-\item Noise $\sigma=1$: RMSE \NoiseOneRMSE{}; the spline passes through every noisy point.
+\item Noise $\sigma=1$: RMSE \NoiseOneRMSE{}.
 \item Gaps: RMSE \GapThreeRMSE{} (3 h) $\to$ \GapFortyEightRMSE{} (48 h); worst error \GapFortyEightLinf{}.
 \end{itemize}
 \centering
@@ -70,18 +70,18 @@ Main holdout: 20\% hidden (\MainHidden{} values); RMSE = \MainRMSE{}, max error 
 \end{frame}
 \begin{frame}{Conclusions and limitations}
 \begin{itemize}
-\item On real Kutaisi data the spline reconstructs scattered missing hours very accurately.
+\item On real Kutaisi data the spline reconstructs scattered missing hours accurately.
 \item Long gaps and noisy observations are the main numerical challenges.
 \item Daily regimes are preserved after reconstruction.
-\item Limitations: provisional data; values are most likely 24-hour running means, which makes interpolation easier than for raw hourly readings; one station, 60 days.
+\item Limitations: provisional data, most likely 24-hour running means (easier to interpolate than raw hourly readings); one station, 60 days.
 \end{itemize}
 \end{frame}
 \begin{frame}{AI Usage and Transparency}
 \begin{itemize}
 \item Tools used: ChatGPT (first, synthetic version, prepared by me with its help); Claude via Claude Code (update to real NEA data).
-\item My part: chose the sources (air.gov.ge portal, its hourly data service, the georgia-mcp client docs), station, pollutant, period and checks.
-\item AI-assisted tasks: downloading and validating the NEA data from these sources; adapting the code to real data; rewriting report, slides, README and defence notes.
-\item Verification: automatic data checks, two identical runs, all numbers read from program output; I reran \texttt{main.py} and checked the spline equations against my notes.
+\item My part: choice of sources (air.gov.ge, its hourly data service, georgia-mcp client), station, pollutant, period and checks.
+\item AI-assisted tasks: downloading and validating the data; adapting the code; rewriting report, slides, README and defence notes in my style.
+\item Verification: data checks, repeatable runs, numbers read from program output; I reran \texttt{main.py} and checked the spline equations against my notes.
 \item Risks/limitations: provisional running-mean data, possible errors in AI-written code/text, sensitivity to gap structure, exploratory cluster labels.
 \end{itemize}
 \textbf{I am responsible for understanding and checking every submitted component.}
