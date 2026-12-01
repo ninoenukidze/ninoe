@@ -1,0 +1,88 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{graphicx,booktabs}
+\input{../results/report_values.tex}
+\title{Reconstructing Missing Air-Quality Readings in Kutaisi}
+\subtitle{Spline Interpolation and Clustering of Pollution Regimes}
+\author{Nino Enukidze}
+\date{1 December 2026}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Context and applied problem}
+\begin{itemize}
+\item Air-quality time series can contain gaps due to sensor interruption, maintenance, or communication failure.
+\item Goal: reconstruct missing hourly PM$_{2.5}$ values and test whether daily pollution regimes are preserved.
+\item Georgia's National Environmental Agency (NEA) operates continuous automatic monitoring in Kutaisi.
+\end{itemize}
+\textbf{Data:} real hourly PM$_{2.5}$ from NEA station ORN04, Kutaisi, downloaded from air.gov.ge.
+\end{frame}
+\begin{frame}{Data}
+\begin{itemize}
+\item Station ORN04 (Ninoshvili St.\ / Aghmashenebeli Ave.), 3 Oct -- 1 Dec 2026
+\item \NObs{} hourly values in $\mu$g/m$^3$; checked: no gaps, duplicates or invalid values
+\item Mean \PMMean{}, range \PMMin{}--\PMMax{} $\mu$g/m$^3$; peak on \PMMaxTime{}
+\item Provisional data (no quality flag, may still be corrected by NEA)
+\item Very smooth series: values are most likely 24-hour running means
+\end{itemize}
+\centering
+\includegraphics[width=.75\linewidth,height=.4\textheight,keepaspectratio]{../results/figures/01_original_missing_data.png}
+\end{frame}
+\begin{frame}{Numerical methods}
+\begin{itemize}
+\item Natural cubic spline: piecewise cubic approximation, continuous first and second derivatives, natural endpoint conditions.
+\item Thomas algorithm for the tridiagonal system, in float32 or float64.
+\item Testing: hide real measured values, reconstruct them, compare (first and last hour always kept).
+\item K-means: daily mean, maximum, and standard deviation; standardized features; $k=3$.
+\item Clusters are labelled by centroid mean, not official pollution categories.
+\end{itemize}
+\end{frame}
+\begin{frame}{Interpolation and reconstruction}
+\centering
+\includegraphics[width=.88\linewidth,height=.6\textheight,keepaspectratio]{../results/figures/02_spline_reconstruction.png}\\
+Main holdout: 20\% hidden (\MainHidden{} values); RMSE = \MainRMSE{}, max error = \MainLinf{} $\mu$g/m$^3$.
+\end{frame}
+\begin{frame}{Error and sensitivity}
+\begin{itemize}
+\item Missing fraction 5\% $\to$ 40\%: RMSE \MissFiveRMSE{} $\to$ \MissFortyRMSE{} (10 masks each).
+\item Noise $\sigma=1$: RMSE \NoiseOneRMSE{}; the spline passes through every noisy point.
+\item Gaps: RMSE \GapThreeRMSE{} (3 h) $\to$ \GapFortyEightRMSE{} (48 h); worst error \GapFortyEightLinf{}.
+\end{itemize}
+\centering
+\includegraphics[width=.31\linewidth]{../results/figures/04_missing_rate_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/05_noise_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/06_gap_length_sensitivity.png}
+\end{frame}
+\begin{frame}{Clustering and numerical concepts}
+\begin{columns}
+\column{.52\textwidth}
+\includegraphics[width=\linewidth]{../results/figures/03_pollution_clusters.png}
+\column{.48\textwidth}
+\begin{itemize}
+\item Regimes: \LowDays{} low, \ModDays{} moderate, \HighDays{} elevated days.
+\item Same labels after reconstruction (ARI = \ARI{}).
+\item L2 RMSE: typical error; L-infinity: largest error.
+\item Central differences: fastest rise \DerivMaxRise{}, fastest fall \DerivMaxFall{} $\mu$g/m$^3$/h.
+\item float32 vs float64: max difference \PrecMaxDiff{}.
+\end{itemize}
+\end{columns}
+\end{frame}
+\begin{frame}{Conclusions and limitations}
+\begin{itemize}
+\item On real Kutaisi data the spline reconstructs scattered missing hours very accurately.
+\item Long gaps and noisy observations are the main numerical challenges.
+\item Daily regimes are preserved after reconstruction.
+\item Limitations: provisional data; values are most likely 24-hour running means, which makes interpolation easier than for raw hourly readings; one station, 60 days.
+\end{itemize}
+\end{frame}
+\begin{frame}{AI Usage and Transparency}
+\begin{itemize}
+\item Tools used: [fill in exact AI tool(s) and version(s)].
+\item AI-assisted tasks: [list data download/validation, code, explanation, editing, plotting tasks].
+\item Verification: [explain tests, manual review, course-note checks, and modifications].
+\item Risks/limitations: provisional running-mean data, possible code/formula errors, sensitivity to gap structure, exploratory cluster labels.
+\end{itemize}
+\textbf{I am responsible for understanding and checking every submitted component.}
+\end{frame}
+\end{document}

@@ -1,0 +1,24 @@
+Data provenance
+
+Source: Georgian National Environmental Agency (NEA), air-quality portal https://air.gov.ge/
+Data service: https://air.gov.ge/api/get_data_1hour/
+  (not officially documented; parameters taken from the portal's own web page and the open-source
+   client abgeo/georgia-mcp v1.1.2, pkg/nea/client.go)
+Query: station_code=ORN04, substance=PM2.5, from 2026-10-03T00:00:00 to 2026-12-01T23:00:00 (local time)
+Downloaded: 2026-12-01 (exact time and SHA-256 hashes in raw/download_metadata.json)
+
+Station: ORN04, Kutaisi, Ninoshvili St. and D. Aghmashenebeli Ave., 42.2625 N, 42.6923 E, 146 m,
+         urban background station
+Unit: micrograms per cubic metre (µg/m³). Time: local Georgian time, UTC+4, no daylight saving.
+
+Files:
+  raw/nea_ORN04_PM25_full.json      original response for the whole period (unchanged)
+  raw/nea_ORN04_PM25_{oct,nov,dec}.json  monthly downloads, used only as a consistency check
+  raw/probes/                       extra downloads used to check the averaging (other pollutants and
+                                    stations, one week) and the portal help text
+  kutaisi_pm25_orn04_nea.csv        cleaned hourly series made by code/validate_data.py
+  validation/VALIDATION_REPORT.md   all validation checks and their results
+
+Status: provisional near-real-time data, no quality flag. Most likely 24-hour running means
+(see VALIDATION_REPORT.md, section 5). No other data source was used or mixed in.
+No value was invented, simulated, interpolated or changed during data collection.

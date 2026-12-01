@@ -1,0 +1,133 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.55cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,siunitx,hyperref,caption,subcaption}
+\usepackage[T1]{fontenc}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\title{\vspace{-1.2cm}\textbf{Reconstructing Missing Air-Quality Readings in Kutaisi:}\\
+Spline Interpolation and Clustering of Pollution Regimes}
+\author{Nino Enukidze}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\vspace{-0.7cm}
+\section{Problem and motivation}
+Air-quality stations can contain gaps caused by maintenance, communication failures, or sensor interruption. This project tests whether missing hourly PM$_{2.5}$ readings can be reconstructed numerically and whether the reconstructed series retains broad daily pollution regimes. Georgia's National Environmental Agency reports continuous automatic monitoring in Kutaisi and other cities, including particulate matter, and publishes monitoring information through the national portal \cite{nea,portal}. The present experiment uses a \textbf{synthetic Kutaisi-like series}, not station observations. This distinction is essential: the experiment validates the numerical workflow, not real-world reconstruction accuracy.
+
+\section{Model and data}
+A deterministic generator creates 60 days of hourly PM$_{2.5}$ values (1,440 observations). The signal combines a background level, daily and weekly periodic components, four smooth pollution episodes, and Gaussian measurement variation. A fixed seed (20261201) makes the data reproducible. For evaluation, 20\% of valid values are hidden at random; their original generated values form the known reference. The same generator is also used for sensitivity tests. Concentrations are expressed in \si{\micro\gram\per\cubic\metre}.
+
+\section{Numerical programming concepts}
+\textbf{Function approximation.} A spline approximates discrete samples by a piecewise-polynomial function. A natural cubic spline is twice continuously differentiable at internal knots and has zero second derivative at the two end knots.
+
+\textbf{Vector norms and error.} On hidden indices, the RMSE (discrete scaled $L_2$ error) is
+\[
+E_2=\sqrt{\frac{1}{n}\sum_{i=1}^n(\hat{x}_i-x_i)^2},
+\qquad
+E_\infty=\max_i|\hat{x}_i-x_i|.
+\]
+The first measures typical squared error; the second reports the worst absolute miss. Both use the same concentration units.
+
+\textbf{Floating-point arithmetic.} The tridiagonal spline system is solved using a Thomas elimination algorithm in the requested dtype. Comparing float32 and float64 tests sensitivity to rounding in this calculation.
+
+\textbf{Numerical differentiation.} The central difference
+$\dot{x}_i=(x_{i+1}-x_{i-1})/(2\Delta t)$ estimates the hourly rate of change and highlights rapid rises or falls. One-sided differences are used at the endpoints.
+
+\section{Methods}
+The first algorithm is natural cubic spline interpolation. Observed time indices are the knots; missing indices are evaluated from the piecewise cubic polynomial. The natural boundary conditions set endpoint second derivatives to zero. The tridiagonal system for internal second derivatives is solved by the Thomas algorithm, requiring linear work in the number of observations. No extrapolation is evaluated because the generated test mask retains observations at both ends.
+
+The second algorithm is K-means clustering. For each day, three features are calculated: mean, maximum, and standard deviation of PM$_{2.5}$. Features are standardized, then partitioned into $k=3$ clusters using fixed initialization settings. Cluster names low, moderate, and elevated are assigned by sorting cluster centroids by daily mean. This is an exploratory partition, not an official health classification. The adjusted Rand index (0.701) compares cluster labels from the reconstructed series with labels from the complete reference series.
+
+\section{Results and sensitivity}
+For the main 20\% holdout, the generated run produced RMSE = \textbf{1.239} and maximum absolute error = \textbf{3.670} \si{\micro\gram\per\cubic\metre}. This is an internal synthetic benchmark, not a measured Kutaisi performance claim.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\linewidth]{../results/figures/01_original_missing_data.png}
+\includegraphics[width=.48\linewidth]{../results/figures/02_spline_reconstruction.png}
+\caption{Reference series with hidden observations (left) and spline reconstruction (right).}
+\end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\linewidth]{../results/figures/03_pollution_clusters.png}
+\includegraphics[width=.48\linewidth]{../results/figures/08_numerical_derivative.png}
+\caption{Daily K-means regimes (left) and finite-difference rate of change (right).}
+\end{figure}
+
+\textbf{Missing fraction.} Table~\ref{tab:miss} shows that the RMSE is not strictly monotone across random missing fractions. The mask locations change between trials, so difficulty depends on where gaps occur as well as their count. The maximum error is also sensitive to isolated difficult gaps.
+\begin{table}[ht]\centering\caption{Random missing-data sensitivity.}\label{tab:miss}
+\begin{tabular}{rrr}
+\toprule
+Missing & L2 RMSE & $L_\infty$ max \\
+\midrule
+5\% & 1.296 & 2.502 \\
+10\% & 1.155 & 3.085 \\
+20\% & 1.244 & 5.081 \\
+30\% & 1.205 & 4.596 \\
+40\% & 1.326 & 4.783 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Noise.} Increasing noise in observed values generally worsens reconstruction, especially at the largest tested noise level.
+\begin{table}[ht]\centering\caption{Noise sensitivity at a 20\% holdout.}\label{tab:noise}
+\begin{tabular}{rr}
+\toprule
+Noise SD & L2 RMSE \\
+\midrule
+0.00 & 1.175 \\
+0.25 & 1.229 \\
+0.50 & 1.257 \\
+1.00 & 1.816 \\
+2.00 & 2.831 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Gap length.} Long contiguous gaps are harder to reconstruct because the spline has fewer nearby constraints. The 48-hour gap is markedly less accurate than the shorter gaps.
+\begin{table}[ht]\centering\caption{Contiguous missing-gap sensitivity.}\label{tab:gap}
+\begin{tabular}{rrr}
+\toprule
+Gap (h) & L2 RMSE & $L_\infty$ max \\
+\midrule
+3 & 1.293 & 1.675 \\
+6 & 0.995 & 1.505 \\
+12 & 3.164 & 5.370 \\
+24 & 1.789 & 3.773 \\
+36 & 6.007 & 9.547 \\
+48 & 9.927 & 16.933 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Precision and clustering.} Float32 and float64 produced essentially identical errors at the displayed precision; the maximum difference between reconstructed values was approximately 1.49e-06. Thus, rounding error is negligible relative to interpolation error for this dataset and scale. The reconstructed-series clustering achieved 0.701 = \textbf{0.701} against complete-reference labels, indicating substantial but imperfect agreement. Silhouette scores are descriptive separation measures, not evidence of true environmental categories.
+\begin{table}[ht]\centering\caption{Precision comparison.}\label{tab:precision}
+\begin{tabular}{rrr}
+\toprule
+Precision & L2 RMSE & Max diff. \\
+\midrule
+float32 & 1.194342 & 1.49e-06 \\
+float64 & 1.194342 & 0.00e+00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\includegraphics[width=.31\linewidth]{../results/figures/04_missing_rate_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/05_noise_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/06_gap_length_sensitivity.png}
+
+\section{Conclusion}
+The experiment demonstrates a reproducible pipeline for hiding valid samples, reconstructing them with a natural cubic spline, and examining daily regimes with K-means. The strongest observed limitation is gap length: a long uninterrupted gap removes local information and increases error. Added measurement noise also degrades reconstruction. Float32 and float64 behave almost identically here, so model and data limitations dominate arithmetic precision. Before making conclusions about Kutaisi itself, the workflow must be rerun on downloaded and quality-checked station observations, with the station, pollutant, dates, units, and data validation status documented.
+
+\section{AI Usage and Transparency}
+\textit{Complete this section honestly before submission. Replace the placeholders.}
+AI tool(s) used: [tool name and version]. AI-assisted tasks: [e.g., outlining methods, drafting code, explaining spline equations, preparing plots/report text]. My checks and modifications: [describe tests run, formulas checked against course notes, code inspected, and changes made]. Limitations/risks identified: [e.g., generated data are synthetic; AI suggestions may contain errors; K-means labels are exploratory; interpolation can fail across long gaps]. I take responsibility for understanding and verifying every submitted component.
+
+\vspace{4pt}
+\textbf{Declaration.} I declare that I have read and understand all the material I have submitted, including any supplementary documents.
+
+Nino Enukidze \hfill 1 December 2026
+
+\begin{thebibliography}{9}
+\bibitem{nea} National Environmental Agency of Georgia, ``The atmospheric air quality monitoring network is expanding,'' 30 March 2026. \url{https://nea.gov.ge/En/News/2379}.
+\bibitem{portal} Air Quality Portal, ``Atmospheric air quality monitoring network,'' \url{https://air.gov.ge/en/pages/14/14}.
+\bibitem{portalhome} Air Quality Portal, data and pollutant index information, \url{https://air.gov.ge/en/}.
+\end{thebibliography}
+\end{document}

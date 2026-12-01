@@ -1,0 +1,76 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{graphicx,booktabs}
+\title{Reconstructing Missing Air-Quality Readings in Kutaisi}
+\subtitle{Spline Interpolation and Clustering of Pollution Regimes}
+\author{Nino Enukidze}
+\date{1 December 2026}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{navigation symbols}{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Context and applied problem}
+\begin{itemize}
+\item Air-quality time series can contain gaps due to sensor interruption, maintenance, or communication failure.
+\item Goal: reconstruct missing hourly PM$_{2.5}$ values and test whether daily pollution regimes are preserved.
+\item Georgia's National Environmental Agency operates continuous automatic monitoring in Kutaisi.
+\end{itemize}
+\textbf{Data limitation:} this submission uses a synthetic Kutaisi-like time series, not measured station data. It demonstrates the numerical method only.
+\end{frame}
+\begin{frame}{Data and numerical methods}
+\begin{itemize}
+\item 60 days, hourly resolution, 1,440 simulated values, fixed random seed.
+\item Natural cubic spline: piecewise cubic approximation, continuous first and second derivatives, natural endpoint conditions.
+\item K-means: daily mean, maximum, and standard deviation; standardized features; $k=3$.
+\item Clusters are labelled by centroid mean, not official pollution categories.
+\end{itemize}
+\end{frame}
+\begin{frame}{Interpolation and reconstruction}
+\centering
+\includegraphics[width=.88\linewidth,height=.68\textheight,keepaspectratio]{../results/figures/02_spline_reconstruction.png}
+\end{frame}
+\begin{frame}{Error and sensitivity}
+\begin{itemize}
+\item Main holdout: 20\% of samples hidden; RMSE = 1.239; maximum absolute error = 3.670 $\mu$g/m$^3$.
+\item Noise increases reconstruction error.
+\item Long contiguous gaps are harder than short gaps because local information is unavailable.
+\item Random missing fractions need not yield monotone errors because gap locations differ.
+\end{itemize}
+\centering
+\includegraphics[width=.31\linewidth]{../results/figures/04_missing_rate_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/05_noise_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/06_gap_length_sensitivity.png}
+\end{frame}
+\begin{frame}{Clustering and numerical concepts}
+\begin{columns}
+\column{.52\textwidth}
+\includegraphics[width=\linewidth]{../results/figures/03_pollution_clusters.png}
+\column{.48\textwidth}
+\begin{itemize}
+\item L2 RMSE: typical reconstruction error.
+\item L-infinity: largest absolute error.
+\item Norms quantify reconstruction quality.
+\item Central finite differences estimate hourly pollution change.
+\item float32/float64 difference is tiny for this experiment.
+\end{itemize}
+\end{columns}
+\end{frame}
+\begin{frame}{Conclusions and limitations}
+\begin{itemize}
+\item The pipeline is deterministic and completes in a few seconds.
+\item Long gaps and noisy observations are the main numerical challenges.
+\item Cluster agreement is imperfect, so reconstruction can alter daily assignments.
+\item Synthetic data cannot establish actual Kutaisi pollution levels or real station performance.
+\item Next step: obtain quality-checked hourly data from the official portal and rerun the same tests.
+\end{itemize}
+\end{frame}
+\begin{frame}{AI Usage and Transparency}
+\begin{itemize}
+\item Tools used: [fill in exact AI tool(s) and version(s)].
+\item AI-assisted tasks: [list code, explanation, editing, plotting tasks].
+\item Verification: [explain tests, manual review, course-note checks, and modifications].
+\item Risks/limitations: synthetic data, possible code/formula errors, sensitivity to gap structure, exploratory cluster labels.
+\end{itemize}
+\textbf{I am responsible for understanding and checking every submitted component.}
+\end{frame}
+\end{document}

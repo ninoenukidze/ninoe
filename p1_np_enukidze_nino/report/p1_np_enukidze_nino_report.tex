@@ -1,0 +1,134 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.55cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,siunitx,hyperref,caption,subcaption}
+\usepackage[T1]{fontenc}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\input{../results/report_values.tex}
+\title{\vspace{-1.2cm}\textbf{Reconstructing Missing Air-Quality Readings in Kutaisi:}\\
+Spline Interpolation and Clustering of Pollution Regimes}
+\author{Nino Enukidze}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\vspace{-0.7cm}
+\section{Problem and motivation}
+Air-quality stations can contain gaps caused by maintenance, communication failures, or sensor interruption. This project tests whether missing hourly PM$_{2.5}$ readings can be reconstructed numerically and whether the reconstructed series retains broad daily pollution regimes. Georgia's National Environmental Agency (NEA) runs continuous automatic monitoring in Kutaisi, including particulate matter, and publishes the readings on the national air-quality portal \cite{nea,portal}. This project uses real hourly measurements from that portal.
+
+\section{Model and data}
+\textbf{Source.} Hourly PM$_{2.5}$ values for station ORN04 (Kutaisi, Ninoshvili St.\ and Aghmashenebeli Ave., an urban background station) were downloaded from the portal's data service \texttt{air.gov.ge/api/get\_data\_1hour/} on 1 December 2026 (script \texttt{code/download\_nea\_data.py}). The period is 3 October -- 1 December 2026: 60 days, \NObs{} hourly values in \si{\micro\gram\per\cubic\metre}. The original download is kept unchanged in \texttt{data/raw/}.
+
+\textbf{Validation.} The script \texttt{code/validate\_data.py} checks station code, pollutant, unit, time coverage, duplicates, missing hours and invalid (negative or impossible) values. All \NObs{} expected hours were present, with no duplicates and no invalid values, so nothing had to be removed or filled in. Timestamps are local Georgian time (UTC+4). The full check list is in \texttt{data/validation/VALIDATION\_REPORT.md}.
+
+\textbf{Two things to keep in mind.} (1) The values are \emph{provisional}: they are published automatically within minutes and have no quality flag, so NEA may still correct them. (2) The series is very smooth (correlation between consecutive hours \LagOne{}). The portal explains that PM10 values are averages over the last 24 hours, and PM$_{2.5}$ behaves the same way, so each hourly value is most likely a 24-hour running mean rather than a one-hour reading. This makes interpolation easier than it would be for raw hourly data, and the errors below should be read with this in mind.
+
+Over the period, PM$_{2.5}$ ranged from \PMMin{} to \PMMax{} \si{\micro\gram\per\cubic\metre} (mean \PMMean{}). The highest value was on \PMMaxTime{}, and \DaysAboveWHO{} day(s) had a daily mean above the WHO 24-hour guideline of 15 \si{\micro\gram\per\cubic\metre}.
+
+\textbf{Evaluation.} Since the series is complete, I can test reconstruction honestly: for each experiment, some valid measured values are hidden, the spline is built from the rest, and the hidden real values serve as the known reference. The first and last hour are never hidden, so the spline is never used for extrapolation.
+
+\section{Numerical programming concepts}
+\textbf{Function approximation.} A spline approximates discrete samples by a piecewise-polynomial function. A natural cubic spline is twice continuously differentiable at internal knots and has zero second derivative at the two end knots.
+
+\textbf{Vector norms and error.} On hidden indices, the RMSE (discrete scaled $L_2$ error) is
+\[
+E_2=\sqrt{\frac{1}{n}\sum_{i=1}^n(\hat{x}_i-x_i)^2},
+\qquad
+E_\infty=\max_i|\hat{x}_i-x_i|.
+\]
+The first measures typical squared error; the second reports the worst absolute miss. Both use the same concentration units.
+
+\textbf{Floating-point arithmetic.} The tridiagonal spline system is solved using a Thomas elimination algorithm in the requested dtype. Comparing float32 and float64 tests sensitivity to rounding in this calculation.
+
+\textbf{Numerical differentiation.} The central difference
+$\dot{x}_i=(x_{i+1}-x_{i-1})/(2\Delta t)$ estimates the hourly rate of change and highlights rapid rises or falls. One-sided differences are used at the endpoints.
+
+\section{Methods}
+The first algorithm is natural cubic spline interpolation. Observed time indices are the knots; missing indices are evaluated from the piecewise cubic polynomial. The natural boundary conditions set endpoint second derivatives to zero. The tridiagonal system for internal second derivatives is solved by the Thomas algorithm, requiring linear work in the number of observations.
+
+The second algorithm is K-means clustering. For each day, three features are calculated: mean, maximum, and standard deviation of PM$_{2.5}$. Features are standardized, then partitioned into $k=3$ clusters using fixed initialization settings. Cluster names low, moderate, and elevated are assigned by sorting cluster centroids by daily mean. This is an exploratory partition, not an official health classification.
+
+\section{Results and sensitivity}
+For the main test, 20\% of the hours (\MainHidden{} values) were hidden at random. The spline reconstructed them with RMSE = \textbf{\MainRMSE{}} and maximum absolute error = \textbf{\MainLinf{}} \si{\micro\gram\per\cubic\metre}. Compared with the mean level of \PMMean{} \si{\micro\gram\per\cubic\metre}, this is a small error, mainly because the published series is so smooth.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\linewidth]{../results/figures/01_original_missing_data.png}
+\includegraphics[width=.48\linewidth]{../results/figures/02_spline_reconstruction.png}
+\caption{Measured series with hidden observations (left) and a one-week zoom of the spline reconstruction (right).}
+\end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\linewidth]{../results/figures/03_pollution_clusters.png}
+\includegraphics[width=.48\linewidth]{../results/figures/08_numerical_derivative.png}
+\caption{Daily K-means regimes (left) and finite-difference rate of change (right).}
+\end{figure}
+
+\textbf{Missing fraction.} Each fraction was tested with 10 different random masks and the errors were averaged (Table~\ref{tab:miss}). The RMSE stays low even with 40\% of the hours missing (\MissFortyRMSE{} \si{\micro\gram\per\cubic\metre}), but the maximum error grows more clearly, to \MissFortyLinf{}. With more points missing, it becomes more likely that two or three neighbouring hours are removed together, and the worst case gets worse.
+\begin{table}[ht]\centering\caption{Random missing-data sensitivity (mean of 10 masks, \si{\micro\gram\per\cubic\metre}).}\label{tab:miss}
+\begin{tabular}{rrr}
+\toprule
+Missing & L2 RMSE & $L_\infty$ max \\
+\midrule
+\TabMissing
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Noise.} Gaussian noise was added to the kept values only (the hidden reference values stay exact), to see how the spline reacts to measurement errors. The error grows almost in proportion to the noise: from \NoiseZeroRMSE{} without noise to \NoiseOneRMSE{} at $\sigma=1$ and \NoiseTwoRMSE{} at $\sigma=2$ \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:noise}). The RMSE is even slightly larger than $\sigma$, because an interpolating spline passes exactly through every noisy point and its curvature carries the noise into the gaps. For noisy data a smoothing method would be better.
+\begin{table}[ht]\centering\caption{Noise sensitivity at a 20\% holdout (\si{\micro\gram\per\cubic\metre}).}\label{tab:noise}
+\begin{tabular}{rrr}
+\toprule
+Noise SD & L2 RMSE & $L_\infty$ max \\
+\midrule
+\TabNoise
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Gap length.} Long contiguous gaps are harder to reconstruct because the spline has fewer nearby constraints. Each gap length was placed at 10 different positions in the series. The RMSE rises from \GapThreeRMSE{} for 3-hour gaps to \GapTwelveRMSE{} for 12 hours and \GapFortyEightRMSE{} for 48 hours, where the largest error reaches \GapFortyEightLinf{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:gap}). The 24- and 36-hour results are close, which shows that the position of the gap (inside a pollution episode or in a quiet period) matters as much as its length.
+\begin{table}[ht]\centering\caption{Contiguous missing-gap sensitivity (10 positions per length, \si{\micro\gram\per\cubic\metre}).}\label{tab:gap}
+\begin{tabular}{rrr}
+\toprule
+Gap (h) & L2 RMSE & $L_\infty$ max \\
+\midrule
+\TabGap
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Precision.} Float32 and float64 produced the same RMSE to six decimal places; the maximum difference between the two reconstructions was \PrecMaxDiff{} \si{\micro\gram\per\cubic\metre} (Table~\ref{tab:precision}). Rounding error is therefore negligible compared with the interpolation error for this dataset.
+\begin{table}[ht]\centering\caption{Precision comparison.}\label{tab:precision}
+\begin{tabular}{rrr}
+\toprule
+Precision & L2 RMSE & Max diff. \\
+\midrule
+\TabPrecision
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Rate of change.} The central difference of the reconstructed series shows the fastest increase, \DerivMaxRise{} \si{\micro\gram\per\cubic\metre} per hour, on \DerivMaxRiseTime{}, and the fastest decrease, \DerivMaxFall{} per hour, on \DerivMaxFallTime{}, when the late-November pollution episode cleared.
+
+\textbf{Clustering.} K-means split the 60 days into \LowDays{} low days (centroid daily mean \LowMean{}), \ModDays{} moderate days (\ModMean{}) and \HighDays{} elevated days (\HighMean{} \si{\micro\gram\per\cubic\metre}); the silhouette score is \Silhouette{}. Clustering the reconstructed series gave the same labels as the complete measured series (adjusted Rand index \ARI{}), so the 20\% reconstruction did not change any day's regime. Silhouette scores are descriptive separation measures, not evidence of true environmental categories.
+
+\includegraphics[width=.31\linewidth]{../results/figures/04_missing_rate_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/05_noise_sensitivity.png}
+\includegraphics[width=.31\linewidth]{../results/figures/06_gap_length_sensitivity.png}
+
+\section{Conclusion}
+On real Kutaisi measurements, the natural cubic spline reconstructs randomly missing hours very accurately, and the daily pollution regimes stay the same after reconstruction. The strongest limitation is gap length: a long uninterrupted gap removes local information, and a gap during a pollution episode cannot be recovered well. The spline is also sensitive to noise, because it passes exactly through every data point. Float32 and float64 behave almost identically, so data limitations dominate arithmetic precision. Finally, the NEA values are provisional and most likely 24-hour running means; with raw one-hour readings the reconstruction errors would be larger, and the results should not be read as the accuracy for unsmoothed hourly data.
+
+\section{AI Usage and Transparency}
+\textit{Complete this section honestly before submission. Replace the placeholders.}
+
+AI tool(s) used: [tool name and version]. AI-assisted tasks: [e.g., downloading and validating the NEA data, drafting code, explaining spline equations, preparing plots/report text]. My checks and modifications: [describe tests run, formulas checked against course notes, code inspected, and changes made]. Limitations/risks identified: [e.g., data are provisional running means; AI suggestions may contain errors; K-means labels are exploratory; interpolation can fail across long gaps]. I take responsibility for understanding and verifying every submitted component.
+
+\vspace{4pt}
+\textbf{Declaration.} I declare that I have read and understand all the material I have submitted, including any supplementary documents.
+
+Nino Enukidze \hfill 1 December 2026
+
+\begin{thebibliography}{9}
+\bibitem{nea} National Environmental Agency of Georgia, ``The atmospheric air quality monitoring network is expanding,'' 30 March 2026. \url{https://nea.gov.ge/En/News/2379}.
+\bibitem{portal} Air Quality Portal, ``Atmospheric air quality monitoring network,'' \url{https://air.gov.ge/en/pages/14/14}.
+\bibitem{portalhome} Air Quality Portal, hourly data for station ORN04, PM$_{2.5}$, 3 Oct -- 1 Dec 2026, accessed 1 December 2026 via \url{https://air.gov.ge/api/get_data_1hour/}.
+\end{thebibliography}
+\end{document}

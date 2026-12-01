@@ -1,0 +1,6 @@
+Dataset: synthetic hourly Kutaisi-like PM2.5, not observed station data
+Rows: 1440
+Seed: 20261201
+Runtime_seconds: 1.288
+Main L2 RMSE: 1.239248
+Main L-infinity: 3.669851
