@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "headers": {
+    "Server": "nginx/1.10.3 (Ubuntu)",
+    "Date": "Tue, 01 Dec 2026 18:23:09 GMT",
+    "Content-Type": "application/json",
+    "Content-Length": "90294",
+    "Connection": "close",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Allow": "GET",
+    "Content-Language": "ka",
+    "Vary": "Accept, Accept-Language, Cookie"
+  }
+}

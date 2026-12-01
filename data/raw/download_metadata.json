@@ -1,0 +1,48 @@
+{
+  "source": "Georgian National Environmental Agency (NEA), air.gov.ge",
+  "endpoint": "https://air.gov.ge/api/get_data_1hour/",
+  "station_code": "ORN04",
+  "substance": "PM2.5",
+  "downloads": [
+    {
+      "name": "full",
+      "url": "https://air.gov.ge/api/get_data_1hour/?from_date_time=2026-10-03T00%3A00%3A00&to_date_time=2026-12-01T23%3A00%3A00&station_code=ORN04&municipality_id=all&substance=PM2.5&last_data=false&chart=false&format=json",
+      "http_status": 200,
+      "retrieved_utc": "2026-12-01T18:23:08+00:00",
+      "bytes": 90294,
+      "sha256": "4df600c2dbda211c1e08f0152e64de088ce383c99ca4aa0c935ed63534d52f54",
+      "n_records": 1440,
+      "file": "nea_ORN04_PM25_full.json"
+    },
+    {
+      "name": "oct",
+      "url": "https://air.gov.ge/api/get_data_1hour/?from_date_time=2026-10-03T00%3A00%3A00&to_date_time=2026-10-31T23%3A00%3A00&station_code=ORN04&municipality_id=all&substance=PM2.5&last_data=false&chart=false&format=json",
+      "http_status": 200,
+      "retrieved_utc": "2026-12-01T18:23:10+00:00",
+      "bytes": 44999,
+      "sha256": "5a5b98cdc5e03110dc8f6682d4b5869cb6341a4e9e7a36da846c5302c7ec2105",
+      "n_records": 696,
+      "file": "nea_ORN04_PM25_oct.json"
+    },
+    {
+      "name": "nov",
+      "url": "https://air.gov.ge/api/get_data_1hour/?from_date_time=2026-11-01T00%3A00%3A00&to_date_time=2026-11-30T23%3A00%3A00&station_code=ORN04&municipality_id=all&substance=PM2.5&last_data=false&chart=false&format=json",
+      "http_status": 200,
+      "retrieved_utc": "2026-12-01T18:23:11+00:00",
+      "bytes": 46453,
+      "sha256": "a98adde2aba83a1a602f9fcbd82fbddff5dbd8363b146eaf20bf0b6d8ebb6223",
+      "n_records": 720,
+      "file": "nea_ORN04_PM25_nov.json"
+    },
+    {
+      "name": "dec",
+      "url": "https://air.gov.ge/api/get_data_1hour/?from_date_time=2026-12-01T00%3A00%3A00&to_date_time=2026-12-01T23%3A00%3A00&station_code=ORN04&municipality_id=all&substance=PM2.5&last_data=false&chart=false&format=json",
+      "http_status": 200,
+      "retrieved_utc": "2026-12-01T18:23:13+00:00",
+      "bytes": 4080,
+      "sha256": "80cc509ccf3837128904ff02a9537bc58cff2bf91334af881d7b4078ae5a1714",
+      "n_records": 24,
+      "file": "nea_ORN04_PM25_dec.json"
+    }
+  ]
+}

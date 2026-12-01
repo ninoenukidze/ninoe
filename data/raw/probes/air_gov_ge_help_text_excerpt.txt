@@ -1,0 +1,11 @@
+Excerpt of https://air.gov.ge/ (main page HTML) retrieved 2026-12-01.
+SHA-256 of the full page as downloaded: 03e7ef98d8e26caa2f5c28b951dd7370c656c358a76af8feebd26b999528b933
+The full page is not stored because it embeds the portal's own Mapbox access token.
+Only the help-text paragraphs about index levels and averaging periods are reproduced below.
+
+[line 1216] ფერები შეესაბამება მოცემულ საათში მონიტორინგის ავტომატურ სადგურებში დაფიქსირებულ ჰაერის ხარისხის მაჩვენებლებს მონიტორინგის სადგურებში. გასათვალისწინებელია, რომ ამით არ გამოიხატება ჰაერის ხარისხის საშუალო წლიური მაჩვენებელი, რაც მნიშვნელოვნად განსხვავდება. ექვსი ძირითადი დამბინძურებლის მონაცემების გაზომვისას განისაზღვრება ინდექსის დონე, რომელიც ასახავს მიმდინარე პერიოდში ჰაერის ხარისხის მდგომარეობას თითოეულ მონიტორინგის სადგურზე. ინდექსი განსაზღვრავს დაბინძურების დონეებს ექვსი დამბინძურებელი ნივთიერებისთვის შემდეგი სქემის მიხედვით.
+
+[line 1355] მნიშვნელობაზე. დამბინძურებლის მნიშვნელობები ზოგიერთი ნივთიერებისთვის გამოითვლება შემდეგნაირად: CO-ს და O3-ის საათობრივი კონცენტრაციები წარმოადგენს ბოლო 8 საათის კონცენტრაციების საშუალო მნიშვნელობას, ხოლო PM10-ის კი - ბოლო 24 საათის საშუალო მნიშვნელობას. ტყვიის კონცენტრაცია მოცემულია ბოლო 12 თვის მონაცემების საშუალო მნიშვნელობის გამოთვლის საფუძველზე. ყოველ ახალ ვადაზე (საათზე) მონაცემები აისახება 10 წუთის დაყოვნებით.
+
+English translation of the averaging paragraph (line marked 'PM10-ის'):
+"The pollutant values for some substances are calculated as follows: hourly concentrations of CO and O3 are the mean of the last 8 hours, and of PM10 the mean of the last 24 hours. The lead concentration is based on the mean of the last 12 months of data. For each new period (hour) the data are displayed with a 10-minute delay."

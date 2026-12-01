@@ -1,0 +1,97 @@
+{
+  "n_station_objects": 1,
+  "n_equipment_objects": 1,
+  "station_code": "ORN04",
+  "station_address_en": "Kutaisi-Ninoshvili Street and D.Aghmashenebeli Ave.",
+  "municipality_id": 52,
+  "lat": 42.262504,
+  "long": 42.692266,
+  "elev_m": 146.0,
+  "station_type_ge": "ქალაქის ფონური სადგური",
+  "station_description_en": "In Kutaisi, the automatic atmospheric air quality monitoring station is located in Ninoshvili St. and D. Aghmashenebeli Ave. The station has been in operation since December 2023. It measures the following parameters: PM10, PM2.5, NO, NOx, NO2, O3, and meteorological parameters.",
+  "substance": "PM2.5",
+  "unit_en_raw": "μg/m<sup>3</sup>",
+  "unit": "µg/m³",
+  "index_bands": [
+    {
+      "good_from": 0.0,
+      "good_to": 10.0,
+      "good_color": "#35eee6",
+      "fair_from": 10.0,
+      "fair_to": 20.0,
+      "fair_color": "#29a884",
+      "moderate_from": 20.0,
+      "moderate_to": 25.0,
+      "moderate_color": "#f0e641",
+      "poor_from": 25.0,
+      "poor_to": 50.0,
+      "poor_color": "#fa504f",
+      "very_poor_from": 50.0,
+      "very_poor_to": 800.0,
+      "very_poor_color": "#960432"
+    }
+  ],
+  "record_keys": [
+    "date_time",
+    "value"
+  ],
+  "has_validation_flag_field": false,
+  "n_records": 1440,
+  "raw_order_monotonic": false,
+  "n_duplicate_timestamps": 0,
+  "n_duplicate_conflicting": 0,
+  "first_timestamp": "2026-10-03 00:00:00",
+  "last_timestamp": "2026-12-01 23:00:00",
+  "off_hour_timestamps": 0,
+  "expected_hours": 1440,
+  "outside_requested_window": 0,
+  "missing_timestamps": 0,
+  "missing_timestamp_list": [],
+  "null_values": 0,
+  "non_finite": 0,
+  "negative_values": 0,
+  "zero_values": 0,
+  "above_upper_plausible": 0,
+  "max_identical_run_hours": 1,
+  "stats": {
+    "count": 1440.0,
+    "mean": 6.05500508262562,
+    "std": 2.9534307669484416,
+    "min": 0.800982335582376,
+    "25%": 3.9047256881992,
+    "50%": 5.402365582187976,
+    "75%": 7.691174683471518,
+    "max": 22.2386562824249
+  },
+  "max_abs_hourly_change": 1.2312115828196006,
+  "median_abs_hourly_change": 0.08435086409251014,
+  "lag1_autocorrelation": 0.9978071723400371,
+  "chunks_vs_full_max_abs_diff": 0.0,
+  "chunks_n": 1440,
+  "probe_ORN04_substances_2026-11-25_to_12-01": {
+    "PM10": {
+      "lag1_autocorr": 0.9976506310013421,
+      "max_abs_hourly_change": 2.1836901307105787,
+      "last_timestamp": "2026-12-01 23:00:00"
+    },
+    "PM2.5": {
+      "lag1_autocorr": 0.9977708268642682,
+      "max_abs_hourly_change": 1.2312115828196006,
+      "last_timestamp": "2026-12-01 23:00:00"
+    },
+    "NO2": {
+      "lag1_autocorr": -0.018825162726406424,
+      "max_abs_hourly_change": 0.28158426284790017,
+      "last_timestamp": "2026-12-01 22:00:00"
+    }
+  },
+  "probe_allstations_PM25_lag1_autocorr_min_max": [
+    0.9929247193402584,
+    0.9988735308920182,
+    18
+  ],
+  "retrieved_utc": "2026-12-01T18:23:08+00:00",
+  "raw_sha256": "4df600c2dbda211c1e08f0152e64de088ce383c99ca4aa0c935ed63534d52f54",
+  "clean_rows": 1440,
+  "clean_valid": 1440
+}
