@@ -79,7 +79,8 @@ Main holdout: 20\% hidden (\MainHidden{} values); RMSE = \MainRMSE{}, max error 
 \begin{frame}{AI Usage and Transparency}
 \begin{itemize}
 \item Tools used: Claude (Anthropic), via Claude Code; first synthetic version: [tool used for the first version].
-\item AI-assisted tasks: finding, downloading and validating the NEA data; adapting the code to real data; rewriting report, slides, README and defence notes.
+\item My part: chose the sources (air.gov.ge portal, its hourly data service, the georgia-mcp client docs), station, pollutant, period and checks.
+\item AI-assisted tasks: downloading and validating the NEA data from these sources; adapting the code to real data; rewriting report, slides, README and defence notes.
 \item Verification: automatic data checks, two identical runs, all numbers read from program output; I reran \texttt{main.py} and checked the spline equations against my notes.
 \item Risks/limitations: provisional running-mean data, possible errors in AI-written code/text, sensitivity to gap structure, exploratory cluster labels.
 \end{itemize}
