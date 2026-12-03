@@ -3,6 +3,6 @@ Source file: data/kutaisi_pm25_orn04_nea.csv
 Period: 2026-10-03 00:00:00 to 2026-12-01 23:00:00 (local time, UTC+4)
 Rows: 1440
 Seed: 20261201
-Runtime_seconds: 1.307
-Main L2 RMSE: 0.052336
-Main L-infinity: 0.274932
+Runtime_seconds: 1.701
+Main L2 RMSE: 0.044427
+Main L-infinity: 0.273012

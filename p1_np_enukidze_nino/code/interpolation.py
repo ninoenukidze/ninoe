@@ -20,7 +20,7 @@ def natural_cubic_spline(x_obs, y_obs, x_query, dtype=np.float64):
     n = len(x)
     m = np.zeros(n, dtype=dt)  # second derivatives; natural endpoints = 0
     if n > 2:
-        lower = h[:-1].copy()
+        lower = h[1:-1].copy()
         diag = (2*(h[:-1] + h[1:])).astype(dt)
         upper = h[1:].copy()
         rhs = (6*((y[2:]-y[1:-1])/h[1:] -
